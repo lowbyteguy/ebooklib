@@ -34,3 +34,20 @@ class TestEpubItemInitialization:
             '<span xmlns:epub="http://www.idpf.org/2007/ops" epub:type="pagebreak"'
             ' title="page1" id="page1">label</span>'
         )
+
+
+def test_get_pages_only_includes_pagebreaks():
+    chapter = epub.EpubHtml(file_name="chapter.xhtml")
+    chapter.content = """<html><body>
+        <section epub:type="chapter" id="chapter"><h1>Chapter One</h1></section>
+        <aside epub:type="footnote" id="note">A note</aside>
+        <span epub:type="pagebreak" id="p1">1</span>
+        <span epub:type="pagebreak landmark" id="p2" aria-label="2"></span>
+        <span epub:type="not-pagebreak" id="other">Other</span>
+        <span epub:type="pagebreak">No ID</span>
+    </body></html>"""
+
+    assert utils.get_pages(chapter) == [
+        ("chapter.xhtml", "p1", "1"),
+        ("chapter.xhtml", "p2", "2"),
+    ]

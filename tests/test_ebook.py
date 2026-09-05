@@ -36,6 +36,7 @@ class TestEbook:
         doc1 = epub.EpubHtml(uid="chap_1", file_name="test.xhtml")
         doc1.set_content(
             """<body><h1>Title</h1><p>lorum ipsum.<a epub:type="noteref" href="#fn01">1</a></p>
+                 <span epub:type="pagebreak" id="page1" aria-label="1"></span>
                  <aside epub:type="footnote" id="fn01">
                      <p>These have been corrected in this EPUB3 edition.</p>
                  </aside>
@@ -244,6 +245,8 @@ class TestEbook:
 
         page_list = nav_on.find(f'.//{{{epub.NAMESPACES["XHTML"]}}}nav[@{{{epub.NAMESPACES["EPUB"]}}}type="page-list"]')
         assert page_list is not None
+        page_links = page_list.findall(f".//{{{epub.NAMESPACES['XHTML']}}}a")
+        assert [link.get("href") for link in page_links] == ["test.xhtml#page1"]
         page_list_title = page_list.find(f".//{{{epub.NAMESPACES['XHTML']}}}h2")
         assert page_list_title is not None
         assert page_list_title.text == "My Pages"
@@ -254,8 +257,8 @@ class TestEbook:
         assert pages_li is not None
         pages_a = pages_li.find(f".//{{{epub.NAMESPACES['XHTML']}}}a")
         assert pages_a is not None
-        assert pages_a.get("href") == "test.xhtml#fn01"
-        assert pages_a.text == "fn01"
+        assert pages_a.get("href") == "test.xhtml#page1"
+        assert pages_a.text == "1"
 
         spine_on = content_on.find(f".//{{{epub.NAMESPACES['OPF']}}}spine")
         assert spine_on is not None
